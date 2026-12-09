@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.coryabarnes.nextdns",
+  "name": "NextDNS",
+  "version": "1.4.0",
+  "author": "coryabarnes",
+  "license": "MIT",
+  "description": "Shows whether lookups are going to NextDNS over encrypted DNS-over-TLS, with today's blocked count",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "NextDNS",
+    "description": "Encrypted DNS health: clock sync, DNS-over-TLS, lookups, and NextDNS's own check (https://test.nextdns.io every 5 minutes, sooner after a network change)",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "backgroundChecks": true
+    },
+    "schema": [
+      {
+        "key": "backgroundChecks",
+        "type": "boolean",
+        "label": "Check in the background (every 5 minutes, after network changes, and the NextDNS API every 15 minutes). Off: only when the card opens or on right-click",
+        "defaultValue": true
+      }
+    ]
+  }
+}
