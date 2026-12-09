@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Script syntax
+        run: bash -n check.sh stats.sh tests/run.sh
+      - name: Manifest and translations are valid JSON
+        run: |
+          jq -e . manifest.json >/dev/null
+          for file in i18n/*.json; do
+            jq -e --slurpfile en i18n/en.json '(keys - ($en[0] | keys)) == []' "$file" >/dev/null || { echo "$file has a key en.json lacks"; exit 1; }
+          done
+      - name: Check and stats scripts
+        run: tests/run.sh
+      - name: Parsing
+        run: node tests/parse.test.js
