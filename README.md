@@ -4,6 +4,10 @@ A bar icon that shows whether your lookups are really going to
 [NextDNS](https://nextdns.io) over encrypted DNS-over-TLS. One click opens a
 card with the details.
 
+![The NextDNS card, open below its bar icon](preview.png)
+
+*The screenshot uses sample data, not a real profile.*
+
 - **The verdict**: Protected, Not protected (and why), or Offline.
 - **Four checks**: the clock is synced, DNS-over-TLS is on, lookups answer
   (and how fast), and NextDNS's own test confirms it is answering.
