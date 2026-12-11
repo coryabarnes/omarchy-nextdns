@@ -27,7 +27,9 @@ function parseCheck(text) {
     var m = /^([a-z]+)=(.{0,80})$/.exec(line)
     if (m) values[m[1]] = m[2]
   }
-  var online = /^connected/.test(values.net || "")
+  // Connected to a network, and the internet answers (check.sh says reach=no
+  // when it doesn't: an outage, not a DNS fault).
+  var online = /^connected/.test(values.net || "") && values.reach !== "no"
   var nextdns = values.nextdns === "yes" ? "yes" : "no"
   var lookup = values.lookup === "yes" ? "yes" : "no"
   var ms = parseInt(values.ms, 10)

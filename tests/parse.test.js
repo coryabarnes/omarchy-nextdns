@@ -51,6 +51,15 @@ assert.strictEqual(r.lookup, "")
 assert.strictEqual(r.nextdns, "")
 assert.strictEqual(Parse.problemKey(r), "")
 
+// An outage behind a still-"connected" network (reach=no) is offline too.
+r = Parse.parseCheck("net=connected (local only)\nconn=none\nreach=no\nclock=yes\ntls=yes\nlookup=no\nnextdns=no")
+assert.strictEqual(r.online, false)
+assert.strictEqual(Parse.problemKey(r), "")
+// But when the internet answers, failed lookups are a real problem.
+r = Parse.parseCheck("net=connected\nconn=limited\nreach=yes\nclock=yes\ntls=yes\nlookup=no\nnextdns=no")
+assert.strictEqual(r.online, true)
+assert.strictEqual(Parse.problemKey(r), "problem.lookup")
+
 // Problems are reported in order: clock first, then TLS, lookups, NextDNS.
 assert.strictEqual(Parse.problemKey({ clock: "no", tls: "no", lookup: "no", nextdns: "no" }), "problem.clock")
 assert.strictEqual(Parse.problemKey({ clock: "yes", tls: "no", lookup: "no", nextdns: "no" }), "problem.tls")

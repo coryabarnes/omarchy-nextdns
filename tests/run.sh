@@ -45,6 +45,24 @@ for _ in $(seq 1 410); do echo "1796700000 20 ok"; done >>"$tmp/state/nextdns-wi
 bash "$here/check.sh" >/dev/null
 (( $(wc -l <"$tmp/state/nextdns-widget/history") == 400 )) || fail "history not capped"
 
+# check.sh during an outage: "connected" (a VPN is still up) but nothing
+# answers, not even the DNS server's address. That is offline, not a problem.
+fake nmcli 'case "$*" in *STATE*) echo "connected (local only)" ;; *CONNECTIVITY*) echo none ;; esac'
+fake resolvectl 'case "$1" in
+  dns) printf "Global: 127.0.0.1#Laptop-abc123.dns.nextdns.io\nLink 3 (tailscale0): 100.100.100.100\n" ;;
+  query) exit 1 ;;
+esac'
+fake curl 'exit 7'
+out=$(bash "$here/check.sh")
+has "$out" "reach=no"
+grep -qE '^h=[0-9]{10} [0-9]+ offline$' <<<"$(tail -n 1 <<<"$out")" || fail "outage not recorded as offline: $out"
+
+# With NetworkManager reporting full connectivity, a DNS failure is a problem.
+fake nmcli 'case "$*" in *STATE*) echo "connected (global)" ;; *CONNECTIVITY*) echo full ;; esac'
+out=$(bash "$here/check.sh")
+has "$out" "reach=yes"
+grep -qE '^h=[0-9]{10} [0-9]+ problem$' <<<"$(tail -n 1 <<<"$out")" || fail "DNS failure not recorded as a problem: $out"
+
 # stats.sh without a key says so and asks nothing.
 fake curl 'echo CALLED >>"$HOME/curl.log"; exit 1'
 out=$(bash "$here/stats.sh")
